@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CPW Resistance Block</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23151210'/%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='58' font-weight='700' fill='%23C9A227' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F0D0B; --card:#1A1613; --line:#2E2A24;
+    --gold:#C9A227; --gold-bright:#E4B93A; --gold-wash:rgba(201,162,39,.12);
+    --ink:#F2EEE4; --muted:#8C8478; --danger:#C1502E; --good:#4C7A5A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;}
+  body{display:flex;justify-content:center;}
+  #app{width:100%;max-width:480px;min-height:100vh;padding-bottom:80px;}
+  header{padding:20px;border-bottom:1px solid var(--line);}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;}
+  h1{font-family:'Fraunces',serif;font-size:26px;margin:4px 0 2px;}
+  .sub{font-size:12px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+  .streakbar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;}
+  .streakbar .num{font-family:'Fraunces',serif;font-size:22px;color:var(--gold-bright);}
+  main{padding:18px 20px;}
+  .niche-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--bg);background:var(--gold);padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:14px;}
+  .phase{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;}
+  .phase.locked{opacity:.4;pointer-events:none;}
+  .phase-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .phase-title{font-family:'Fraunces',serif;font-size:16px;}
+  .phase-badge{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;}
+  .phase-badge.done{background:var(--good);border-color:var(--good);}
+  .phase-badge svg{width:13px;height:13px;opacity:0;}
+  .phase-badge.done svg{opacity:1;}
+  .brief{font-size:13px;color:#D9D3C4;line-height:1.5;margin-bottom:10px;}
+  .constraint{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold);margin-bottom:10px;}
+  textarea{width:100%;background:#0F0D0B;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;font-family:'Inter',sans-serif;font-size:13px;resize:vertical;min-height:60px;}
+  .checklist{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;}
+  .chk{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);cursor:pointer;user-select:none;}
+  .chk.on{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-bright);}
+  .btn{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:var(--bg);border:none;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600;}
+  .btn:disabled{background:var(--line);color:var(--muted);}
+  .rep-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+  .rep-row span{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);width:16px;}
+  footer{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding:8px;}
+  footer p{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;}
+  footer .gold{color:var(--gold);}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="eyebrow">The Resistance Block</div>
+    <h1>Daily Copy Training</h1>
+    <div class="sub" id="dateLine"></div>
+    <div class="streakbar">
+      <div>
+        <div class="sub" style="margin-bottom:2px;">CURRENT STREAK</div>
+        <div class="num"><span id="streakNum">0</span> days</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="sub" style="margin-bottom:2px;">BEST STREAK</div>
+        <div class="num" id="bestNum" style="font-size:16px;color:var(--muted);">0</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <span class="niche-tag" id="nicheTag"></span>
+
+    <!-- WARM-UP -->
+    <div class="phase" id="phase-warmup">
+      <div class="phase-head">
+        <div class="phase-title">1. Warm-Up</div>
+        <div class="phase-badge" id="badge-warmup"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+      </div>
+      <div class="brief" id="warmupPrompt"></div>
+      <div class="constraint">Rewrite in 10 words or fewer.</div>
+      <textarea id="warmupInput" placeholder="Your rewrite..."></textarea>
+      <div style="margin-top:10px;"><button class="btn" id="warmupBtn">Mark Complete</button></div>
+    </div>
+
+    <!-- CORE DRILL -->
+    <div class="phase locked" id="phase-drill">
+      <div class="phase-head">
+        <div class="phase-title">2. Core Drill</div>
+        <div class="phase-badge" id="badge-drill"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+      </div>
+      <div class="brief" id="drillBrief"></div>
+      <div class="constraint" id="drillConstraint"></div>
+      <textarea id="drillInput" placeholder="Write your hook..."></textarea>
+      <div class="checklist">
+        <div class="chk" data-k="specific">Specific</div>
+        <div class="chk" data-k="unexpected">Unexpected</div>
+        <div class="chk" data-k="incomplete">Incomplete</div>
+      </div>
+      <button class="btn" id="drillBtn">Mark Complete</button>
+    </div>
+
+    <!-- SCALE REP -->
+    <div class="phase locked" id="phase-scale">
+      <div class="phase-head">
+        <div class="phase-title">3. Scale Rep</div>
+        <div class="phase-badge" id="badge-scale"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+      </div>
+      <div class="brief">Same brief. Write 3 different hook angles — force yourself out of your first idea.</div>
+      <div class="rep-row"><span>1.</span><textarea id="scale0"></textarea></div>
+      <div class="rep-row"><span>2.</span><textarea id="scale1"></textarea></div>
+      <div class="rep-row"><span>3.</span><textarea id="scale2"></textarea></div>
+      <button class="btn" id="scaleBtn">Mark Complete</button>
+    </div>
+  </main>
+
+  <footer><p>RESISTANCE BLOCK · <span class="gold">BUILD IN SILENCE</span></p></footer>
+</div>
+
+<script>
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+const STORAGE_KEY = 'resistance-block-state-v1';
+
+/* ---------- SCENARIO BANK ---------- */
+const NICHES = ['Film', 'Arts', 'Tech'];
+
+const WEAK_HEADLINES = {
+  Film: ["Our new short film is now available to watch online.", "Check out this film about family and loss."],
+  Arts: ["We sell handmade ceramics from our studio.", "New art exhibition opening this weekend."],
+  Tech: ["Our app helps you manage your daily tasks.", "New software update now available for download."]
+};
+
+const SCENARIOS = {
+  Film: [
+    {client:"Independent director launching a festival-submission trailer.", brief:"Write a hook for the trailer's opening caption — needs to stop the scroll in the first 3 words.", constraint:"Max 18 words."},
+    {client:"Local theatre company promoting a stage adaptation.", brief:"Write a hook for a poster tagline — audience is Johannesburg creatives aged 20–35.", constraint:"Max 12 words."}
+  ],
+  Arts: [
+    {client:"Ceramics artist launching a limited pop-up sale.", brief:"Write a hook for an Instagram caption announcing the drop.", constraint:"Max 20 words."},
+    {client:"Muralist pitching a corporate lobby commission.", brief:"Write the opening line of a pitch email.", constraint:"Max 25 words."}
+  ],
+  Tech: [
+    {client:"Solo founder launching a South African budgeting app.", brief:"Write a hook for the app store listing's first line.", constraint:"Max 15 words."},
+    {client:"SaaS tool for freelance developers tracking invoices.", brief:"Write a hook for a cold outreach email subject line.", constraint:"Max 8 words."}
+  ]
+};
+
+/* deterministic pick so everyone gets the same brief on the same day */
+function dateHash(dateStr){
+  let h = 0;
+  for(let i=0;i<dateStr.length;i++){ h = (h*31 + dateStr.charCodeAt(i)) >>> 0; }
+  return h;
+}
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function getTodayNiche(){
+  const h = dateHash(todayISO());
+  return NICHES[h % NICHES.length];
+}
+function getTodayScenario(niche){
+  const h = dateHash(todayISO()+niche);
+  const list = SCENARIOS[niche];
+  return list[h % list.length];
+}
+function getTodayWeakHeadline(niche){
+  const h = dateHash(todayISO()+niche+'w');
+  const list = WEAK_HEADLINES[niche];
+  return list[h % list.length];
+}
+
+/* ---------- STATE ---------- */
+let state = { history:{} }; // history[dateISO] = { warmup:bool, drill:bool, scale:bool }
+
+function loadState(){
+  try{ const raw = localStorage.getItem(STORAGE_KEY); if(raw) state = JSON.parse(raw); }
+  catch(e){}
+  if(!state.history) state.history = {};
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function todayEntry(){
+  const iso = todayISO();
+  if(!state.history[iso]) state.history[iso] = {warmup:false, drill:false, scale:false};
+  return state.history[iso];
+}
+
+/* =========================================================
+   YOUR TASK, GOLD:
+
+   Write computeStreak(history) below.
+
+   INPUT SHAPE:
+   history = {
+     "2026-08-11": { warmup:true, drill:true, scale:true },
+     "2026-08-10": { warmup:true, drill:true, scale:false },
+     ...
+   }
+
+   RULES:
+   - A day only counts toward the streak if warmup, drill,
+     AND scale are all true for that date.
+   - The streak counts backward from TODAY. If today isn't
+     fully done yet, start checking from yesterday instead
+     (don't punish yourself mid-day for not finishing yet).
+   - The streak breaks the moment you hit a date that's
+     missing from history, or a date that isn't fully done.
+   - Return the number of consecutive full days.
+
+   HINT: You'll want a loop that walks backward day by day
+   using a Date object, formats each day as YYYY-MM-DD to
+   match the history keys, and checks it against the rules
+   above until it hits a break.
+
+   Also return the BEST streak ever recorded (the longest
+   run of consecutive full days anywhere in the history,
+   not just the current one) as a second value — return an
+   object: { current, best }
+   ========================================================= */
+function toISO(date){
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,'0');
+  const d = String(date.getDate()).padStart(2,'0');
+  return y+'-'+m+'-'+d;
+}
+function isFullDay(entry){
+  return !!(entry && entry.warmup && entry.drill && entry.scale);
+}
+function computeStreak(history){
+  let current = 0;
+  let best = 0;
+  let running = 0;
+
+  // walk backward from today, but if today isn't fully done yet,
+  // don't count it against you mid-day — start from yesterday
+  let checkDate = new Date();
+  if(!isFullDay(history[toISO(checkDate)])){
+    checkDate.setDate(checkDate.getDate()-1);
+  }
+
+  // count the CURRENT streak: walk backward until we hit a gap
+  let counting = true;
+  let cursor = new Date(checkDate);
+  while(counting){
+    const iso = toISO(cursor);
+    if(isFullDay(history[iso])){
+      current++;
+      cursor.setDate(cursor.getDate()-1);
+    } else {
+      counting = false;
+    }
+  }
+
+  // separately compute the BEST streak ever, by scanning every
+  // date on record from oldest to newest
+  const dates = Object.keys(history).sort(); // ISO strings sort chronologically
+  let prevDate = null;
+  running = 0;
+  dates.forEach(iso=>{
+    if(isFullDay(history[iso])){
+      if(prevDate){
+        const expected = new Date(prevDate);
+        expected.setDate(expected.getDate()+1);
+        if(toISO(expected) === iso){
+          running++;
+        } else {
+          running = 1;
+        }
+      } else {
+        running = 1;
+      }
+      best = Math.max(best, running);
+      prevDate = iso;
+    } else {
+      running = 0;
+      prevDate = null;
+    }
+  });
+
+  return { current, best };
+}
+
+/* ---------- RENDER ---------- */
+function render(){
+  document.getElementById('dateLine').textContent = new Date().toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  const niche = getTodayNiche();
+  const scenario = getTodayScenario(niche);
+  const weak = getTodayWeakHeadline(niche);
+  document.getElementById('nicheTag').textContent = "Today's niche: " + niche;
+  document.getElementById('warmupPrompt').textContent = '"' + weak + '"';
+  document.getElementById('drillBrief').textContent = scenario.client + ' ' + scenario.brief;
+  document.getElementById('drillConstraint').textContent = scenario.constraint;
+
+  const entry = todayEntry();
+  updateBadge('warmup', entry.warmup);
+  updateBadge('drill', entry.drill);
+  updateBadge('scale', entry.scale);
+  document.getElementById('phase-drill').classList.toggle('locked', !entry.warmup);
+  document.getElementById('phase-scale').classList.toggle('locked', !entry.drill);
+
+  const { current, best } = computeStreak(state.history);
+  document.getElementById('streakNum').textContent = current;
+  document.getElementById('bestNum').textContent = best;
+}
+function updateBadge(key, done){
+  const b = document.getElementById('badge-'+key);
+  b.classList.toggle('done', done);
+  b.innerHTML = done ? CHECK : CHECK;
+}
+
+/* ---------- EVENTS ---------- */
+document.getElementById('warmupBtn').addEventListener('click', ()=>{
+  todayEntry().warmup = true; saveState(); render();
+});
+document.getElementById('drillBtn').addEventListener('click', ()=>{
+  todayEntry().drill = true; saveState(); render();
+});
+document.getElementById('scaleBtn').addEventListener('click', ()=>{
+  todayEntry().scale = true; saveState(); render();
+});
+document.querySelectorAll('.chk').forEach(el=>{
+  el.addEventListener('click', ()=> el.classList.toggle('on'));
+});
+
+loadState();
+render();
+</script>
+</body>
+</html>
